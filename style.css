@@ -221,11 +221,11 @@ button.loading {
     word-break: break-word;
 }
 
-/* Modal de Anúncio Premiado */
+/* Modal Rewarded Ad estilo Game / Unity */
 .modal {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.82);
+    background: rgba(0, 0, 0, 0.88);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -237,55 +237,155 @@ button.loading {
     display: none;
 }
 
-.modal-box {
+.unity-reward-box {
     width: 100%;
-    max-width: 420px;
-    background: #161616;
-    border: 1px solid #333;
-    border-radius: 12px;
-    padding: 22px;
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75);
+    max-width: 430px;
+    background: #121417;
+    border: 1px solid #2b303a;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
 }
 
-.modal-box h2 {
-    font-family: 'Anton', sans-serif;
+.unity-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.unity-tag {
+    font-size: 0.72rem;
+    font-weight: bold;
+    letter-spacing: 1.2px;
+    color: #9aa5b1;
+    background: #1c2026;
+    border: 1px solid #2f3540;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.unity-badge {
+    font-size: 0.78rem;
+    font-weight: bold;
     color: #ffcc00;
+    background: rgba(255, 204, 0, 0.12);
+    border: 1px solid rgba(255, 204, 0, 0.35);
+    padding: 4px 9px;
+    border-radius: 999px;
+}
+
+.unity-reward-box h2 {
+    font-family: 'Anton', sans-serif;
+    color: #ffffff;
     letter-spacing: 1px;
-    font-size: 1.5rem;
-    margin-bottom: 8px;
+    font-size: 1.45rem;
+    margin-bottom: 6px;
 }
 
 .modal-texto {
-    font-size: 0.9rem;
-    color: #bbb;
-    margin-bottom: 14px;
-    line-height: 1.45;
+    font-size: 0.86rem;
+    color: #a3adb8;
+    margin-bottom: 12px;
+    line-height: 1.4;
 }
 
-.slot-anuncio {
-    min-height: 140px;
-    background: #0e0e0e;
-    border: 1px dashed #444;
-    border-radius: 8px;
+.unity-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #07080a;
+    border: 1px solid #262b34;
+    border-radius: 10px;
+    overflow: hidden;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
+}
+
+.unity-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.unity-video.hidden {
+    display: none;
+}
+
+.unity-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px;
     text-align: center;
 }
 
-.slot-placeholder {
+.unity-fallback.hidden {
+    display: none;
+}
+
+.unity-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #ff3333;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.unity-brand {
     font-size: 0.85rem;
-    color: #888;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #fff;
+}
+
+.unity-sub {
+    font-size: 0.78rem;
+    color: #9aa5b1;
+}
+
+.btn-sponsor {
+    margin-top: 6px;
+    width: auto;
+    padding: 8px 14px;
+    font-size: 0.78rem;
+    background: #222730;
+    color: #ffcc00;
+    border: 1px solid #3c4452;
+    box-shadow: none;
+}
+
+.unity-progress-wrap {
+    width: 100%;
+    height: 6px;
+    background: #20242c;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.unity-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff3333, #ffcc00);
+    transition: width 0.2s linear;
 }
 
 .contador-anuncio {
     text-align: center;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     font-weight: bold;
     color: #ffcc00;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 }
 
 .modal-acoes {
@@ -294,13 +394,13 @@ button.loading {
 }
 
 .btn-neutro {
-    background: #2b2b2b;
-    color: #ddd;
+    background: #242830;
+    color: #d0d7de;
 }
 
 .btn-confirmar {
     background: #2ecc71;
-    color: #0b1910;
+    color: #08150c;
 }
 
 @media (max-width: 480px) {
