@@ -3,6 +3,7 @@ const REQUEST_TIMEOUT_MS = 12000;
 const COOLDOWN_MS = 3500;
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const DURACAO_ANUNCIO_SEGUNDOS = 8;
+const PESOS_VALIDOS = ["leve", "moderado", "pesado"];
 
 // URL do seu Cloudflare Worker
 const ENDPOINT_URL = "https://coach-agressivo-api.pivetzen.workers.dev";
@@ -14,11 +15,12 @@ const AD_VIDEO_URL = "";
 const AD_SPONSOR_URL = "";
 
 const STORAGE_KEYS = {
-    usoDiario: "coach_agressivo_uso_v2",
-    cacheRespostas: "coach_agressivo_cache_v3",
-    ultimoEnvio: "coach_agressivo_ultimo_envio_v2"
+    cacheRespostas: "coach_agressivo_cache_v4",
+    ultimoEnvio: "coach_agressivo_ultimo_envio_v3",
+    pesoSelecionado: "coach_agressivo_peso_v1"
 };
 
+let pesoAtual = lerPesoSalvo();
 let respostaLiberadaPorAnuncio = false;
 let timerAnuncioInterval = null;
 let segundosRestantesAnuncio = DURACAO_ANUNCIO_SEGUNDOS;
@@ -35,38 +37,33 @@ if (textareaEl && contadorEl) {
     });
 }
 
-function getChaveDiaAtual() {
-    const agora = new Date();
-    const ano = agora.getFullYear();
-    const mes = String(agora.getMonth() + 1).padStart(2, "0");
-    const dia = String(agora.getDate()).padStart(2, "0");
-    return `${ano}-${mes}-${dia}`;
-}
-
-function lerUsoDiario() {
-    const hoje = getChaveDiaAtual();
+function lerPesoSalvo() {
     try {
-        const raw = localStorage.getItem(STORAGE_KEYS.usoDiario);
-        if (!raw) return { data: hoje, count: 0 };
-        const parsed = JSON.parse(raw);
-        if (parsed.data !== hoje) {
-            return { data: hoje, count: 0 };
-        }
-        return { data: hoje, count: Number(parsed.count) || 0 };
+        const salvo = localStorage.getItem(STORAGE_KEYS.pesoSelecionado);
+        return PESOS_VALIDOS.includes(salvo) ? salvo : "moderado";
     } catch {
-        return { data: hoje, count: 0 };
+        return "moderado";
     }
 }
 
-function incrementarUsoDiario() {
-    const atual = lerUsoDiario();
-    const proximo = { data: atual.data, count: atual.count + 1 };
+function selecionarPeso(novoPeso) {
+    if (!PESOS_VALIDOS.includes(novoPeso)) return;
+    pesoAtual = novoPeso;
     try {
-        localStorage.setItem(STORAGE_KEYS.usoDiario, JSON.stringify(proximo));
+        localStorage.setItem(STORAGE_KEYS.pesoSelecionado, novoPeso);
     } catch {
         // Ignora erro de storage bloqueado
     }
-    atualizarInterfaceStatus();
+    atualizarBotoesPeso();
+}
+
+function atualizarBotoesPeso() {
+    const botoes = document.querySelectorAll(".peso-btn");
+    botoes.forEach((btn) => {
+        const ativo = btn.dataset.peso === pesoAtual;
+        btn.classList.toggle("ativo", ativo);
+        btn.setAttribute("aria-pressed", String(ativo));
+    });
 }
 
 function normalizarPergunta(texto) {
@@ -79,15 +76,15 @@ function normalizarPergunta(texto) {
         .trim();
 }
 
-function buscarCacheLocal(perguntaNormalizada) {
+function buscarCacheLocal(chaveCache) {
     try {
         const raw = localStorage.getItem(STORAGE_KEYS.cacheRespostas);
         if (!raw) return null;
         const cache = JSON.parse(raw);
-        const item = cache[perguntaNormalizada];
+        const item = cache[chaveCache];
         if (!item) return null;
         if (Date.now() - item.timestamp > CACHE_TTL_MS) {
-            delete cache[perguntaNormalizada];
+            delete cache[chaveCache];
             localStorage.setItem(STORAGE_KEYS.cacheRespostas, JSON.stringify(cache));
             return null;
         }
@@ -97,7 +94,7 @@ function buscarCacheLocal(perguntaNormalizada) {
     }
 }
 
-function salvarCacheLocal(perguntaNormalizada, resposta) {
+function salvarCacheLocal(chaveCache, resposta) {
     try {
         const raw = localStorage.getItem(STORAGE_KEYS.cacheRespostas);
         const cache = raw ? JSON.parse(raw) : {};
@@ -107,7 +104,7 @@ function salvarCacheLocal(perguntaNormalizada, resposta) {
             delete cache[chaves[0]];
         }
 
-        cache[perguntaNormalizada] = {
+        cache[chaveCache] = {
             resposta,
             timestamp: Date.now()
         };
@@ -118,16 +115,9 @@ function salvarCacheLocal(perguntaNormalizada, resposta) {
 }
 
 function atualizarInterfaceStatus() {
-    const statusUsoEl = document.getElementById("status-uso");
     const badgeEl = document.getElementById("status-desbloqueio");
     const btnPerguntar = document.getElementById("btn-perguntar");
     const btnAnuncio = document.getElementById("btn-anuncio");
-
-    const uso = lerUsoDiario();
-
-    if (statusUsoEl) {
-        statusUsoEl.textContent = `Liberadas hoje: ${uso.count} (sem limite)`;
-    }
 
     if (badgeEl) {
         if (respostaLiberadaPorAnuncio) {
@@ -269,12 +259,12 @@ async function responder() {
 
     localStorage.setItem(STORAGE_KEYS.ultimoEnvio, String(agora));
 
-    const chaveCache = normalizarPergunta(perguntaLimpa);
+    const chaveCache = `${pesoAtual}::${normalizarPergunta(perguntaLimpa)}`;
     const respostaCacheada = buscarCacheLocal(chaveCache);
 
     // Consome a recompensa do anúncio assistido
     respostaLiberadaPorAnuncio = false;
-    incrementarUsoDiario();
+    atualizarInterfaceStatus();
 
     if (respostaCacheada) {
         respostaDiv.innerText = respostaCacheada;
@@ -298,6 +288,7 @@ async function responder() {
             },
             body: JSON.stringify({
                 pergunta: perguntaLimpa,
+                intensidade: pesoAtual,
                 max_tokens: 350
             }),
             signal: controller.signal
@@ -328,4 +319,5 @@ async function responder() {
     }
 }
 
+atualizarBotoesPeso();
 atualizarInterfaceStatus();
