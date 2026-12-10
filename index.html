@@ -49,27 +49,50 @@
         </div>
     </div>
 
-    <!-- Modal de simulação/controle de anúncio premiado -->
+    <!-- Modal Rewarded Ad estilo Game / Unity -->
     <div id="modal-anuncio" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
-        <div class="modal-box">
-            <h2 id="modal-titulo">PATROCINADOR / ANÚNCIO</h2>
-            <p id="modal-descricao" class="modal-texto">
-                Assista ao anúncio até o fim para liberar sua dose de realidade sem dó.
-            </p>
-
-            <!-- Área reservada para inserir script/banner/iframe do seu anúncio -->
-            <div id="slot-anuncio" class="slot-anuncio">
-                <p class="slot-placeholder">Área do anúncio (Direct Link / Banner / Rewarded)</p>
+        <div class="modal-box unity-reward-box">
+            <div class="unity-top-bar">
+                <span class="unity-tag">REWARDED AD</span>
+                <span id="unity-timer-badge" class="unity-badge">8s</span>
             </div>
 
-            <div id="contador-anuncio" class="contador-anuncio">Aguarde 5s para liberar...</div>
+            <h2 id="modal-titulo">ASSISTA PARA DESBLOQUEAR</h2>
+            <p id="modal-descricao" class="modal-texto">
+                Complete o anúncio para liberar sua pergunta ao Coach Agressivo.
+            </p>
+
+            <div id="slot-anuncio" class="unity-stage">
+                <video 
+                    id="unity-video-player" 
+                    class="unity-video hidden" 
+                    playsinline 
+                    muted 
+                    controlsList="nodownload noplaybackrate"
+                ></video>
+
+                <div id="unity-fallback-card" class="unity-fallback">
+                    <div class="unity-icon">▶</div>
+                    <div class="unity-brand">SPONSORED STREAM</div>
+                    <div class="unity-sub">Mova-se ou continue parado. A escolha é sua.</div>
+                    <button id="btn-abrir-patrocinador" type="button" class="btn-sponsor" onclick="abrirLinkPatrocinador()">
+                        ABRIR PATROCINADOR
+                    </button>
+                </div>
+            </div>
+
+            <div class="unity-progress-wrap">
+                <div id="unity-progress-bar" class="unity-progress-bar"></div>
+            </div>
+
+            <div id="contador-anuncio" class="contador-anuncio">Aguardando conclusão do anúncio...</div>
 
             <div class="modal-acoes">
                 <button id="btn-fechar-anuncio" type="button" class="btn-neutro" onclick="fecharAnuncioModal()">
-                    Cancelar
+                    Fechar
                 </button>
                 <button id="btn-confirmar-recompensa" type="button" class="btn-confirmar" onclick="confirmarRecompensaAnuncio()" disabled>
-                    Liberar Resposta
+                    Coletar Recompensa
                 </button>
             </div>
         </div>
