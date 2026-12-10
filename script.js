@@ -7,7 +7,7 @@ const DURACAO_ANUNCIO_SEGUNDOS = 8;
 
 // Configure aqui a URL do seu backend/proxy (ex.: Cloudflare Worker)
 // Se deixar vazio ("") ou com o placeholder antigo, o app entra em modo de contingência/aviso claro
-const ENDPOINT_URL = "";
+const ENDPOINT_URL = "https://coach-agressivo-api.pivetzen.workers.dev";
 
 // Opcional: URL de vídeo MP4/WebM para o player interno estilo Rewarded Ad
 const AD_VIDEO_URL = "";
