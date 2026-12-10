@@ -8,12 +8,19 @@ const PESOS_VALIDOS = ["leve", "moderado", "pesado"];
 // URL do seu Cloudflare Worker
 const ENDPOINT_URL = "https://coach-agressivo-api.pivetzen.workers.dev";
 
-// Opcional: URL de vídeo MP4/WebM para rodar dentro do player sem exigir clique no anúncio
-const AD_VIDEO_URL = "";
-
-// Opcional: HTML/iframe de anúncio display para renderizar dentro do modal
-// Ex.: '<iframe src="https://exemplo.com/banner" style="width:100%;height:100%;border:0;"></iframe>'
-const AD_EMBED_HTML = "";
+// Código HTML/JS do banner mobile 300x250 da Adsterra
+const ADSTERRA_BANNER_CODE = `
+<script>
+  atOptions = {
+    'key' : '1fca3064b569dbe38e253ff225d462c2',
+    'format' : 'iframe',
+    'height' : 250,
+    'width' : 300,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/1fca3064b569dbe38e253ff225d462c2"></script>
+`;
 
 const STORAGE_KEYS = {
     cacheRespostas: "coach_agressivo_cache_v4",
@@ -142,31 +149,51 @@ function atualizarInterfaceStatus() {
     }
 }
 
+function montarSrcdocBanner(codigoAdsterra) {
+    return `<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 300px;
+    height: 250px;
+    background: #07080a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+${codigoAdsterra}
+</body>
+</html>`;
+}
+
 function configurarMidiaAnuncio() {
-    const videoEl = document.getElementById("unity-video-player");
     const embedEl = document.getElementById("unity-embed-container");
     const fallbackEl = document.getElementById("unity-fallback-card");
 
-    if (!videoEl || !embedEl || !fallbackEl) return;
+    if (!embedEl || !fallbackEl) return;
 
-    videoEl.pause();
-    videoEl.removeAttribute("src");
-    videoEl.classList.add("hidden");
-    embedEl.classList.add("hidden");
     embedEl.innerHTML = "";
+    embedEl.classList.add("hidden");
     fallbackEl.classList.add("hidden");
 
-    if (AD_VIDEO_URL) {
-        videoEl.classList.remove("hidden");
-        videoEl.src = AD_VIDEO_URL;
-        videoEl.currentTime = 0;
-        videoEl.play().catch(() => {});
-        return;
-    }
+    if (ADSTERRA_BANNER_CODE && ADSTERRA_BANNER_CODE.trim()) {
+        const iframe = document.createElement("iframe");
+        iframe.className = "unity-ad-iframe";
+        iframe.setAttribute("scrolling", "no");
+        iframe.setAttribute("loading", "eager");
+        iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+        iframe.srcdoc = montarSrcdocBanner(ADSTERRA_BANNER_CODE.trim());
 
-    if (AD_EMBED_HTML) {
+        embedEl.appendChild(iframe);
         embedEl.classList.remove("hidden");
-        embedEl.innerHTML = AD_EMBED_HTML;
         return;
     }
 
@@ -218,11 +245,7 @@ function iniciarAnuncioPremiado() {
 
 function fecharAnuncioModal() {
     clearInterval(timerAnuncioInterval);
-    const videoEl = document.getElementById("unity-video-player");
     const embedEl = document.getElementById("unity-embed-container");
-    if (videoEl) {
-        videoEl.pause();
-    }
     if (embedEl) {
         embedEl.innerHTML = "";
     }
