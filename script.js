@@ -156,15 +156,34 @@ function montarSrcdocBanner(codigoAdsterra) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * {
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
   html, body {
-    width: 300px;
-    height: 250px;
-    background: #07080a;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
+    width: 300px !important;
+    height: 250px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
+    min-height: 250px !important;
+    max-height: 250px !important;
+    background: #07080a !important;
+    overflow: hidden !important;
+    position: relative !important;
+  }
+  body > * {
+    position: static !important;
+    max-width: 300px !important;
+    max-height: 250px !important;
+  }
+  iframe {
+    width: 300px !important;
+    height: 250px !important;
+    max-width: 300px !important;
+    max-height: 250px !important;
+    border: 0 !important;
+    display: block !important;
   }
 </style>
 </head>
