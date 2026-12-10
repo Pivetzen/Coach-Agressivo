@@ -167,10 +167,11 @@ function montarSrcdocBanner(codigoAdsterra) {
     background: #07080a;
     overflow: hidden;
   }
-  iframe {
+  iframe, img, div {
     display: block;
-    margin: 0 auto;
-    border: 0;
+    margin: 0 auto !important;
+    position: relative !important;
+    top: 0 !important;
   }
 </style>
 </head>
