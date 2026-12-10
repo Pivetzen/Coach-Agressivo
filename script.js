@@ -8,11 +8,12 @@ const PESOS_VALIDOS = ["leve", "moderado", "pesado"];
 // URL do seu Cloudflare Worker
 const ENDPOINT_URL = "https://coach-agressivo-api.pivetzen.workers.dev";
 
-// Opcional: URL de vídeo MP4/WebM para o player interno estilo Rewarded Ad
+// Opcional: URL de vídeo MP4/WebM para rodar dentro do player sem exigir clique no anúncio
 const AD_VIDEO_URL = "";
 
-// Opcional: URL de patrocinador / Direct Link para abrir em nova aba
-const AD_SPONSOR_URL = "";
+// Opcional: HTML/iframe de anúncio display para renderizar dentro do modal
+// Ex.: '<iframe src="https://exemplo.com/banner" style="width:100%;height:100%;border:0;"></iframe>'
+const AD_EMBED_HTML = "";
 
 const STORAGE_KEYS = {
     cacheRespostas: "coach_agressivo_cache_v4",
@@ -141,10 +142,35 @@ function atualizarInterfaceStatus() {
     }
 }
 
-function abrirLinkPatrocinador() {
-    if (AD_SPONSOR_URL) {
-        window.open(AD_SPONSOR_URL, "_blank", "noopener,noreferrer");
+function configurarMidiaAnuncio() {
+    const videoEl = document.getElementById("unity-video-player");
+    const embedEl = document.getElementById("unity-embed-container");
+    const fallbackEl = document.getElementById("unity-fallback-card");
+
+    if (!videoEl || !embedEl || !fallbackEl) return;
+
+    videoEl.pause();
+    videoEl.removeAttribute("src");
+    videoEl.classList.add("hidden");
+    embedEl.classList.add("hidden");
+    embedEl.innerHTML = "";
+    fallbackEl.classList.add("hidden");
+
+    if (AD_VIDEO_URL) {
+        videoEl.classList.remove("hidden");
+        videoEl.src = AD_VIDEO_URL;
+        videoEl.currentTime = 0;
+        videoEl.play().catch(() => {});
+        return;
     }
+
+    if (AD_EMBED_HTML) {
+        embedEl.classList.remove("hidden");
+        embedEl.innerHTML = AD_EMBED_HTML;
+        return;
+    }
+
+    fallbackEl.classList.remove("hidden");
 }
 
 function iniciarAnuncioPremiado() {
@@ -157,8 +183,6 @@ function iniciarAnuncioPremiado() {
     const contadorAnuncio = document.getElementById("contador-anuncio");
     const timerBadge = document.getElementById("unity-timer-badge");
     const progressBar = document.getElementById("unity-progress-bar");
-    const videoEl = document.getElementById("unity-video-player");
-    const fallbackEl = document.getElementById("unity-fallback-card");
 
     segundosRestantesAnuncio = DURACAO_ANUNCIO_SEGUNDOS;
     btnConfirmar.disabled = true;
@@ -167,18 +191,7 @@ function iniciarAnuncioPremiado() {
     contadorAnuncio.textContent = `Aguarde ${segundosRestantesAnuncio}s para coletar a recompensa...`;
     modal.classList.remove("hidden");
 
-    if (AD_VIDEO_URL && videoEl && fallbackEl) {
-        fallbackEl.classList.add("hidden");
-        videoEl.classList.remove("hidden");
-        videoEl.src = AD_VIDEO_URL;
-        videoEl.currentTime = 0;
-        videoEl.play().catch(() => {});
-    } else if (videoEl && fallbackEl) {
-        videoEl.pause();
-        videoEl.removeAttribute("src");
-        videoEl.classList.add("hidden");
-        fallbackEl.classList.remove("hidden");
-    }
+    configurarMidiaAnuncio();
 
     const duracaoTotalMs = DURACAO_ANUNCIO_SEGUNDOS * 1000;
     const inicioMs = Date.now();
@@ -206,8 +219,12 @@ function iniciarAnuncioPremiado() {
 function fecharAnuncioModal() {
     clearInterval(timerAnuncioInterval);
     const videoEl = document.getElementById("unity-video-player");
+    const embedEl = document.getElementById("unity-embed-container");
     if (videoEl) {
         videoEl.pause();
+    }
+    if (embedEl) {
+        embedEl.innerHTML = "";
     }
     const modal = document.getElementById("modal-anuncio");
     modal.classList.add("hidden");
@@ -262,7 +279,6 @@ async function responder() {
     const chaveCache = `${pesoAtual}::${normalizarPergunta(perguntaLimpa)}`;
     const respostaCacheada = buscarCacheLocal(chaveCache);
 
-    // Consome a recompensa do anúncio assistido
     respostaLiberadaPorAnuncio = false;
     atualizarInterfaceStatus();
 
