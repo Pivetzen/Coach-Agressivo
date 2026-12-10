@@ -280,7 +280,7 @@ textarea:focus {
 
 .unity-reward-box {
     width: 100%;
-    max-width: 356px;
+    max-width: 348px;
     background: #121417;
     border: 1px solid #2b303a;
     border-radius: 14px;
@@ -341,11 +341,17 @@ textarea:focus {
     border: 1px solid #262b34;
     border-radius: 10px;
     overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .unity-embed {
     width: 300px;
     height: 250px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     overflow: hidden;
 }
 
@@ -357,7 +363,6 @@ textarea:focus {
     width: 300px;
     height: 250px;
     border: 0;
-    margin: 0 auto;
     display: block;
     background: #07080a;
 }
