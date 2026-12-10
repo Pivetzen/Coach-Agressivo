@@ -1,12 +1,10 @@
 const MAX_CHARS = 220;
 const REQUEST_TIMEOUT_MS = 12000;
-const LIMITE_DIARIO_USUARIO = 25;
-const COOLDOWN_MS = 8000;
+const COOLDOWN_MS = 3500;
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const DURACAO_ANUNCIO_SEGUNDOS = 8;
 
-// Configure aqui a URL do seu backend/proxy (ex.: Cloudflare Worker)
-// Se deixar vazio ("") ou com o placeholder antigo, o app entra em modo de contingência/aviso claro
+// URL do seu Cloudflare Worker
 const ENDPOINT_URL = "https://coach-agressivo-api.pivetzen.workers.dev";
 
 // Opcional: URL de vídeo MP4/WebM para o player interno estilo Rewarded Ad
@@ -16,9 +14,9 @@ const AD_VIDEO_URL = "";
 const AD_SPONSOR_URL = "";
 
 const STORAGE_KEYS = {
-    usoDiario: "coach_agressivo_uso_v1",
-    cacheRespostas: "coach_agressivo_cache_v1",
-    ultimoEnvio: "coach_agressivo_ultimo_envio_v1"
+    usoDiario: "coach_agressivo_uso_v2",
+    cacheRespostas: "coach_agressivo_cache_v3",
+    ultimoEnvio: "coach_agressivo_ultimo_envio_v2"
 };
 
 let respostaLiberadaPorAnuncio = false;
@@ -126,17 +124,13 @@ function atualizarInterfaceStatus() {
     const btnAnuncio = document.getElementById("btn-anuncio");
 
     const uso = lerUsoDiario();
-    const atingiuLimite = uso.count >= LIMITE_DIARIO_USUARIO;
 
     if (statusUsoEl) {
-        statusUsoEl.textContent = `Hoje: ${uso.count} / ${LIMITE_DIARIO_USUARIO} chamadas`;
+        statusUsoEl.textContent = `Liberadas hoje: ${uso.count} (sem limite)`;
     }
 
     if (badgeEl) {
-        if (atingiuLimite) {
-            badgeEl.textContent = "Limite diário atingido";
-            badgeEl.className = "badge-bloqueado";
-        } else if (respostaLiberadaPorAnuncio) {
+        if (respostaLiberadaPorAnuncio) {
             badgeEl.textContent = "Recompensa ativa";
             badgeEl.className = "badge-liberado";
         } else {
@@ -146,11 +140,11 @@ function atualizarInterfaceStatus() {
     }
 
     if (btnPerguntar && !btnPerguntar.classList.contains("loading")) {
-        btnPerguntar.disabled = atingiuLimite || !respostaLiberadaPorAnuncio;
+        btnPerguntar.disabled = !respostaLiberadaPorAnuncio;
     }
 
     if (btnAnuncio && !btnAnuncio.classList.contains("loading")) {
-        btnAnuncio.disabled = atingiuLimite || respostaLiberadaPorAnuncio;
+        btnAnuncio.disabled = respostaLiberadaPorAnuncio;
         btnAnuncio.firstElementChild.innerText = respostaLiberadaPorAnuncio
             ? "RECOMPENSA PRONTA"
             : "ASSISTIR ANÚNCIO P/ LIBERAR";
@@ -164,8 +158,7 @@ function abrirLinkPatrocinador() {
 }
 
 function iniciarAnuncioPremiado() {
-    const uso = lerUsoDiario();
-    if (uso.count >= LIMITE_DIARIO_USUARIO || respostaLiberadaPorAnuncio) {
+    if (respostaLiberadaPorAnuncio) {
         return;
     }
 
@@ -265,12 +258,6 @@ async function responder() {
         return;
     }
 
-    const uso = lerUsoDiario();
-    if (uso.count >= LIMITE_DIARIO_USUARIO) {
-        atualizarInterfaceStatus();
-        return;
-    }
-
     const agora = Date.now();
     const ultimoEnvio = Number(localStorage.getItem(STORAGE_KEYS.ultimoEnvio) || 0);
     if (agora - ultimoEnvio < COOLDOWN_MS) {
@@ -280,17 +267,12 @@ async function responder() {
         return;
     }
 
-    if (!ENDPOINT_URL || ENDPOINT_URL.includes("AKfycbyNwOecawak24Xquasd4ts5Om3dHpVlamufRgF1MgQYpMfMDFxhvm3sfAR7DWCU1QBUAA")) {
-        respostaDiv.innerText = "Configure a URL real do seu endpoint (ENDPOINT_URL) no script.js antes de chamar a IA.";
-        respostaContainer.classList.remove("hidden");
-        return;
-    }
-
     localStorage.setItem(STORAGE_KEYS.ultimoEnvio, String(agora));
 
     const chaveCache = normalizarPergunta(perguntaLimpa);
     const respostaCacheada = buscarCacheLocal(chaveCache);
 
+    // Consome a recompensa do anúncio assistido
     respostaLiberadaPorAnuncio = false;
     incrementarUsoDiario();
 
@@ -316,7 +298,7 @@ async function responder() {
             },
             body: JSON.stringify({
                 pergunta: perguntaLimpa,
-                max_tokens: 110
+                max_tokens: 350
             }),
             signal: controller.signal
         });
@@ -341,7 +323,6 @@ async function responder() {
     } finally {
         clearTimeout(timeoutId);
         btn.classList.remove("loading");
-        btn.disabled = false;
         btn.firstElementChild.innerText = "PERGUNTAR";
         atualizarInterfaceStatus();
     }
