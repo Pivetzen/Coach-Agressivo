@@ -65,6 +65,7 @@ h1 {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
     background: #1a1a1a;
     border: 1px solid #282828;
@@ -73,6 +74,43 @@ h1 {
     margin-bottom: 14px;
     font-size: 0.8rem;
     color: #aaa;
+}
+
+.peso-grupo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.peso-label {
+    font-size: 0.78rem;
+    color: #9aa0a6;
+    font-weight: bold;
+    margin-right: 2px;
+}
+
+.peso-btn {
+    width: auto !important;
+    padding: 5px 9px !important;
+    font-size: 0.72rem !important;
+    letter-spacing: 0.4px !important;
+    border-radius: 6px !important;
+    background-color: #242424 !important;
+    color: #bbb !important;
+    border: 1px solid #363636 !important;
+    box-shadow: none !important;
+}
+
+.peso-btn:hover {
+    background-color: #2e2e2e !important;
+    color: #fff !important;
+}
+
+.peso-btn.ativo {
+    background-color: #ff3333 !important;
+    color: #fff !important;
+    border-color: #ff5c5c !important;
 }
 
 .badge-bloqueado {
@@ -133,8 +171,9 @@ textarea:focus {
     gap: 10px;
 }
 
-/* Botões */
-button {
+/* Botões principais */
+.acoes-row button,
+.modal-acoes button {
     position: relative;
     border: none;
     padding: 14px 16px;
@@ -177,8 +216,9 @@ button {
     background-color: #2d2d2d;
 }
 
-button:disabled,
-button.loading {
+.acoes-row button:disabled,
+.acoes-row button.loading,
+.modal-acoes button:disabled {
     background-color: #3a3a3a !important;
     color: #888 !important;
     box-shadow: 0 2px 0px #222 !important;
@@ -355,13 +395,15 @@ button.loading {
 
 .btn-sponsor {
     margin-top: 6px;
-    width: auto;
     padding: 8px 14px;
     font-size: 0.78rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-radius: 6px;
+    border: 1px solid #3c4452;
     background: #222730;
     color: #ffcc00;
-    border: 1px solid #3c4452;
-    box-shadow: none;
+    cursor: pointer;
 }
 
 .unity-progress-wrap {
