@@ -16,7 +16,12 @@
             </header>
 
             <div class="status-bar">
-                <span id="status-uso">Hoje: 0 / 25 chamadas</span>
+                <div class="peso-grupo" role="group" aria-label="Peso dos xingamentos">
+                    <span class="peso-label">Peso:</span>
+                    <button type="button" class="peso-btn" data-peso="leve" onclick="selecionarPeso('leve')">Leve</button>
+                    <button type="button" class="peso-btn ativo" data-peso="moderado" onclick="selecionarPeso('moderado')">Moderado</button>
+                    <button type="button" class="peso-btn" data-peso="pesado" onclick="selecionarPeso('pesado')">Pesado</button>
+                </div>
                 <span id="status-desbloqueio" class="badge-bloqueado">Anúncio necessário</span>
             </div>
             
