@@ -157,26 +157,51 @@ function montarSrcdocBanner(codigoAdsterra) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
   * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
   }
   html, body {
-    width: 100%;
-    height: 100%;
-    background: #07080a;
-    overflow: hidden;
+    width: 300px !important;
+    height: 250px !important;
+    overflow: hidden !important;
+    background: #07080a !important;
   }
-  iframe, img, div {
-    display: block;
-    margin: 0 auto !important;
-    position: relative !important;
+  iframe {
+    position: fixed !important;
     top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    margin: auto !important;
+    width: 300px !important;
+    height: 250px !important;
+    border: 0 !important;
+    display: block !important;
   }
 </style>
 </head>
 <body>
 ${codigoAdsterra}
+<script>
+  (function () {
+    function ajustarQuadros() {
+      var frames = document.getElementsByTagName("iframe");
+      for (var i = 0; i < frames.length; i++) {
+        frames[i].style.setProperty("position", "fixed", "important");
+        frames[i].style.setProperty("top", "0px", "important");
+        frames[i].style.setProperty("left", "0px", "important");
+        frames[i].style.setProperty("width", "300px", "important");
+        frames[i].style.setProperty("height", "250px", "important");
+        frames[i].style.setProperty("margin", "0px", "important");
+        frames[i].style.setProperty("transform", "none", "important");
+      }
+    }
+    var obs = new MutationObserver(ajustarQuadros);
+    obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+    setInterval(ajustarQuadros, 250);
+  })();
+</script>
 </body>
 </html>`;
 }
