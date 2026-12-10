@@ -57,7 +57,7 @@ h1 {
 .input-area {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 10px;
 }
 
 textarea {
@@ -77,6 +77,14 @@ textarea {
 textarea:focus {
     outline: none;
     border-color: #ff3333;
+}
+
+.input-meta {
+    display: flex;
+    justify-content: flex-end;
+    font-size: 0.78rem;
+    color: #777;
+    margin-bottom: 4px;
 }
 
 /* Botão Estilizado */
