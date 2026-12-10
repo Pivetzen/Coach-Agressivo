@@ -2,14 +2,18 @@ const MAX_CHARS = 220;
 const REQUEST_TIMEOUT_MS = 12000;
 const LIMITE_DIARIO_USUARIO = 25;
 const COOLDOWN_MS = 8000;
-const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 horas para economizar tokens em desculpas repetidas
-const DURACAO_ANUNCIO_SEGUNDOS = 5;
+const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const DURACAO_ANUNCIO_SEGUNDOS = 8;
 
-// Substitua pela URL do seu endpoint seguro (ex.: Cloudflare Worker)
-const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbyNwOecawak24Xquasd4ts5Om3dHpVlamufRgF1MgQYpMfMDFxhvm3sfAR7DWCU1QBUAA/exec";
+// Configure aqui a URL do seu backend/proxy (ex.: Cloudflare Worker)
+// Se deixar vazio ("") ou com o placeholder antigo, o app entra em modo de contingência/aviso claro
+const ENDPOINT_URL = "";
 
-// Opcional: coloque aqui sua URL de Direct Link / anúncio caso queira abrir em nova aba ao clicar em assistir
-const AD_DIRECT_LINK_URL = "";
+// Opcional: URL de vídeo MP4/WebM para o player interno estilo Rewarded Ad
+const AD_VIDEO_URL = "";
+
+// Opcional: URL de patrocinador / Direct Link para abrir em nova aba
+const AD_SPONSOR_URL = "";
 
 const STORAGE_KEYS = {
     usoDiario: "coach_agressivo_uso_v1",
@@ -101,7 +105,6 @@ function salvarCacheLocal(perguntaNormalizada, resposta) {
         const cache = raw ? JSON.parse(raw) : {};
         const chaves = Object.keys(cache);
 
-        // Mantém no máximo 60 entradas no localStorage para não estourar espaço
         if (chaves.length >= 60) {
             delete cache[chaves[0]];
         }
@@ -134,7 +137,7 @@ function atualizarInterfaceStatus() {
             badgeEl.textContent = "Limite diário atingido";
             badgeEl.className = "badge-bloqueado";
         } else if (respostaLiberadaPorAnuncio) {
-            badgeEl.textContent = "Resposta liberada";
+            badgeEl.textContent = "Recompensa ativa";
             badgeEl.className = "badge-liberado";
         } else {
             badgeEl.textContent = "Anúncio necessário";
@@ -149,8 +152,14 @@ function atualizarInterfaceStatus() {
     if (btnAnuncio && !btnAnuncio.classList.contains("loading")) {
         btnAnuncio.disabled = atingiuLimite || respostaLiberadaPorAnuncio;
         btnAnuncio.firstElementChild.innerText = respostaLiberadaPorAnuncio
-            ? "DESBLOQUEADO P/ PRÓXIMA"
+            ? "RECOMPENSA PRONTA"
             : "ASSISTIR ANÚNCIO P/ LIBERAR";
+    }
+}
+
+function abrirLinkPatrocinador() {
+    if (AD_SPONSOR_URL) {
+        window.open(AD_SPONSOR_URL, "_blank", "noopener,noreferrer");
     }
 }
 
@@ -160,34 +169,63 @@ function iniciarAnuncioPremiado() {
         return;
     }
 
-    if (AD_DIRECT_LINK_URL) {
-        window.open(AD_DIRECT_LINK_URL, "_blank", "noopener,noreferrer");
-    }
-
     const modal = document.getElementById("modal-anuncio");
     const btnConfirmar = document.getElementById("btn-confirmar-recompensa");
     const contadorAnuncio = document.getElementById("contador-anuncio");
+    const timerBadge = document.getElementById("unity-timer-badge");
+    const progressBar = document.getElementById("unity-progress-bar");
+    const videoEl = document.getElementById("unity-video-player");
+    const fallbackEl = document.getElementById("unity-fallback-card");
 
     segundosRestantesAnuncio = DURACAO_ANUNCIO_SEGUNDOS;
     btnConfirmar.disabled = true;
-    contadorAnuncio.textContent = `Aguarde ${segundosRestantesAnuncio}s para liberar...`;
+    progressBar.style.width = "0%";
+    timerBadge.textContent = `${segundosRestantesAnuncio}s`;
+    contadorAnuncio.textContent = `Aguarde ${segundosRestantesAnuncio}s para coletar a recompensa...`;
     modal.classList.remove("hidden");
+
+    if (AD_VIDEO_URL && videoEl && fallbackEl) {
+        fallbackEl.classList.add("hidden");
+        videoEl.classList.remove("hidden");
+        videoEl.src = AD_VIDEO_URL;
+        videoEl.currentTime = 0;
+        videoEl.play().catch(() => {});
+    } else if (videoEl && fallbackEl) {
+        videoEl.pause();
+        videoEl.removeAttribute("src");
+        videoEl.classList.add("hidden");
+        fallbackEl.classList.remove("hidden");
+    }
+
+    const duracaoTotalMs = DURACAO_ANUNCIO_SEGUNDOS * 1000;
+    const inicioMs = Date.now();
 
     clearInterval(timerAnuncioInterval);
     timerAnuncioInterval = setInterval(() => {
-        segundosRestantesAnuncio -= 1;
-        if (segundosRestantesAnuncio > 0) {
-            contadorAnuncio.textContent = `Aguarde ${segundosRestantesAnuncio}s para liberar...`;
+        const decorridoMs = Date.now() - inicioMs;
+        const pct = Math.min(100, (decorridoMs / duracaoTotalMs) * 100);
+        const restante = Math.max(0, Math.ceil((duracaoTotalMs - decorridoMs) / 1000));
+
+        progressBar.style.width = `${pct}%`;
+        timerBadge.textContent = restante > 0 ? `${restante}s` : "OK";
+
+        if (decorridoMs < duracaoTotalMs) {
+            contadorAnuncio.textContent = `Aguarde ${restante}s para coletar a recompensa...`;
         } else {
             clearInterval(timerAnuncioInterval);
-            contadorAnuncio.textContent = "Anúncio concluído! Clique para liberar.";
+            progressBar.style.width = "100%";
+            contadorAnuncio.textContent = "Anúncio concluído! Clique em Coletar Recompensa.";
             btnConfirmar.disabled = false;
         }
-    }, 1000);
+    }, 150);
 }
 
 function fecharAnuncioModal() {
     clearInterval(timerAnuncioInterval);
+    const videoEl = document.getElementById("unity-video-player");
+    if (videoEl) {
+        videoEl.pause();
+    }
     const modal = document.getElementById("modal-anuncio");
     modal.classList.add("hidden");
 }
@@ -242,12 +280,17 @@ async function responder() {
         return;
     }
 
+    if (!ENDPOINT_URL || ENDPOINT_URL.includes("AKfycbyNwOecawak24Xquasd4ts5Om3dHpVlamufRgF1MgQYpMfMDFxhvm3sfAR7DWCU1QBUAA")) {
+        respostaDiv.innerText = "Configure a URL real do seu endpoint (ENDPOINT_URL) no script.js antes de chamar a IA.";
+        respostaContainer.classList.remove("hidden");
+        return;
+    }
+
     localStorage.setItem(STORAGE_KEYS.ultimoEnvio, String(agora));
 
     const chaveCache = normalizarPergunta(perguntaLimpa);
     const respostaCacheada = buscarCacheLocal(chaveCache);
 
-    // Consome o crédito do anúncio ao gerar a resposta
     respostaLiberadaPorAnuncio = false;
     incrementarUsoDiario();
 
@@ -273,7 +316,6 @@ async function responder() {
             },
             body: JSON.stringify({
                 pergunta: perguntaLimpa,
-                // Dica para o seu backend usar instrução curta e limite baixo de tokens de saída
                 max_tokens: 110
             }),
             signal: controller.signal
@@ -294,11 +336,12 @@ async function responder() {
         respostaDiv.innerText = textoFinal;
         respostaContainer.classList.remove("hidden");
     } catch (error) {
-        respostaDiv.innerText = "Erro ao conectar. A API cansou da sua cara. Tenta de novo, seu inútil.";
+        respostaDiv.innerText = "Erro ao conectar no endpoint. Verifique a URL do seu backend/proxy e as permissões CORS.";
         respostaContainer.classList.remove("hidden");
     } finally {
         clearTimeout(timeoutId);
         btn.classList.remove("loading");
+        btn.disabled = false;
         btn.firstElementChild.innerText = "PERGUNTAR";
         atualizarInterfaceStatus();
     }
