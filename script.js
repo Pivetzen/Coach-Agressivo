@@ -164,26 +164,20 @@ function montarSrcdocBanner(codigoAdsterra) {
   html, body {
     width: 300px !important;
     height: 250px !important;
-    min-width: 300px !important;
-    max-width: 300px !important;
-    min-height: 250px !important;
-    max-height: 250px !important;
-    background: #07080a !important;
     overflow: hidden !important;
-    position: relative !important;
+    background: #07080a !important;
   }
   body > * {
-    position: static !important;
-    max-width: 300px !important;
-    max-height: 250px !important;
+    margin: 0 auto !important;
+    width: 300px !important;
+    height: 250px !important;
   }
   iframe {
     width: 300px !important;
     height: 250px !important;
-    max-width: 300px !important;
-    max-height: 250px !important;
     border: 0 !important;
     display: block !important;
+    margin: 0 auto !important;
   }
 </style>
 </head>
