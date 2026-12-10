@@ -16,14 +16,22 @@
             </header>
             
             <div class="input-area">
-                <textarea id="pergunta" placeholder="Qual é a sua desculpa patética de hoje?"></textarea>
-                <button id="btn-perguntar" onclick="responder()">
+                <textarea 
+                    id="pergunta" 
+                    maxlength="260" 
+                    placeholder="Qual é a sua desculpa patética de hoje?"
+                    aria-label="Digite sua desculpa"
+                ></textarea>
+                <div class="input-meta">
+                    <span id="contador-chars">0 / 260</span>
+                </div>
+                <button id="btn-perguntar" type="button" onclick="responder()">
                     <span>PERGUNTAR</span>
                     <div class="transition"></div>
                 </button>
             </div>
             
-            <div id="resposta-container" class="hidden">
+            <div id="resposta-container" class="hidden" aria-live="polite">
                 <div class="resposta-header">A REALIDADE:</div>
                 <div id="resposta"></div>
             </div>
