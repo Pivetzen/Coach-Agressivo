@@ -2,7 +2,7 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Coach Agressivo - IA</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
@@ -14,21 +14,32 @@
                 <h1>COACH AGRESSIVO</h1>
                 <p class="subtitle">A IA que te xinga até você mover a bunda.</p>
             </header>
+
+            <div class="status-bar">
+                <span id="status-uso">Hoje: 0 / 25 chamadas</span>
+                <span id="status-desbloqueio" class="badge-bloqueado">Anúncio necessário</span>
+            </div>
             
             <div class="input-area">
                 <textarea 
                     id="pergunta" 
-                    maxlength="260" 
+                    maxlength="220" 
                     placeholder="Qual é a sua desculpa patética de hoje?"
                     aria-label="Digite sua desculpa"
                 ></textarea>
                 <div class="input-meta">
-                    <span id="contador-chars">0 / 260</span>
+                    <span id="contador-chars">0 / 220</span>
                 </div>
-                <button id="btn-perguntar" type="button" onclick="responder()">
-                    <span>PERGUNTAR</span>
-                    <div class="transition"></div>
-                </button>
+
+                <div class="acoes-row">
+                    <button id="btn-anuncio" type="button" class="btn-secundario" onclick="iniciarAnuncioPremiado()">
+                        <span>ASSISTIR ANÚNCIO P/ LIBERAR</span>
+                    </button>
+
+                    <button id="btn-perguntar" type="button" onclick="responder()" disabled>
+                        <span>PERGUNTAR</span>
+                    </button>
+                </div>
             </div>
             
             <div id="resposta-container" class="hidden" aria-live="polite">
@@ -37,6 +48,33 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal de simulação/controle de anúncio premiado -->
+    <div id="modal-anuncio" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+        <div class="modal-box">
+            <h2 id="modal-titulo">PATROCINADOR / ANÚNCIO</h2>
+            <p id="modal-descricao" class="modal-texto">
+                Assista ao anúncio até o fim para liberar sua dose de realidade sem dó.
+            </p>
+
+            <!-- Área reservada para inserir script/banner/iframe do seu anúncio -->
+            <div id="slot-anuncio" class="slot-anuncio">
+                <p class="slot-placeholder">Área do anúncio (Direct Link / Banner / Rewarded)</p>
+            </div>
+
+            <div id="contador-anuncio" class="contador-anuncio">Aguarde 5s para liberar...</div>
+
+            <div class="modal-acoes">
+                <button id="btn-fechar-anuncio" type="button" class="btn-neutro" onclick="fecharAnuncioModal()">
+                    Cancelar
+                </button>
+                <button id="btn-confirmar-recompensa" type="button" class="btn-confirmar" onclick="confirmarRecompensaAnuncio()" disabled>
+                    Liberar Resposta
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script src="script.js"></script>
 </body>
 </html>
