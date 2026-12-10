@@ -333,7 +333,7 @@ textarea:focus {
 .unity-stage {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    min-height: 260px;
     background: #07080a;
     border: 1px solid #262b34;
     border-radius: 10px;
@@ -344,19 +344,9 @@ textarea:focus {
     margin-bottom: 10px;
 }
 
-.unity-video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.unity-video.hidden {
-    display: none;
-}
-
 .unity-embed {
     width: 100%;
-    height: 100%;
+    min-height: 260px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -364,6 +354,15 @@ textarea:focus {
 
 .unity-embed.hidden {
     display: none;
+}
+
+.unity-ad-iframe {
+    width: 300px;
+    max-width: 100%;
+    height: 250px;
+    border: 0;
+    display: block;
+    background: #07080a;
 }
 
 .unity-fallback {
