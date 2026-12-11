@@ -10,17 +10,36 @@
 <body>
     <div class="main-wrapper">
         <div class="container">
+            <div class="lang-bar" role="group" aria-label="Selecionar idioma">
+                <button type="button" class="lang-btn ativo" data-lang="pt-BR" onclick="selecionarIdioma('pt-BR')" title="Português (Brasil)" aria-label="Português (Brasil)">
+                    <span class="flag-icon" aria-hidden="true">🇧🇷</span>
+                    <span class="lang-code">PT</span>
+                </button>
+                <button type="button" class="lang-btn" data-lang="es-ES" onclick="selecionarIdioma('es-ES')" title="Español (España)" aria-label="Español (España)">
+                    <span class="flag-icon" aria-hidden="true">🇪🇸</span>
+                    <span class="lang-code">ES</span>
+                </button>
+                <button type="button" class="lang-btn" data-lang="en-GB" onclick="selecionarIdioma('en-GB')" title="English (UK)" aria-label="English (UK)">
+                    <span class="flag-icon" aria-hidden="true">🇬🇧</span>
+                    <span class="lang-code">UK</span>
+                </button>
+                <button type="button" class="lang-btn" data-lang="en-US" onclick="selecionarIdioma('en-US')" title="English (US)" aria-label="English (US)">
+                    <span class="flag-icon" aria-hidden="true">🇺🇸</span>
+                    <span class="lang-code">US</span>
+                </button>
+            </div>
+
             <header>
-                <h1>COACH AGRESSIVO</h1>
-                <p class="subtitle">A IA que te xinga até você mover a bunda.</p>
+                <h1 id="app-title">COACH AGRESSIVO</h1>
+                <p id="app-subtitle" class="subtitle">A IA que te xinga até você mover a bunda.</p>
             </header>
 
             <div class="status-bar">
                 <div class="peso-grupo" role="group" aria-label="Peso dos xingamentos">
-                    <span class="peso-label">Peso:</span>
-                    <button type="button" class="peso-btn" data-peso="leve" onclick="selecionarPeso('leve')">Leve</button>
-                    <button type="button" class="peso-btn ativo" data-peso="moderado" onclick="selecionarPeso('moderado')">Moderado</button>
-                    <button type="button" class="peso-btn" data-peso="pesado" onclick="selecionarPeso('pesado')">Pesado</button>
+                    <span id="peso-label" class="peso-label">Peso:</span>
+                    <button type="button" id="btn-peso-leve" class="peso-btn" data-peso="leve" onclick="selecionarPeso('leve')">Leve</button>
+                    <button type="button" id="btn-peso-moderado" class="peso-btn ativo" data-peso="moderado" onclick="selecionarPeso('moderado')">Moderado</button>
+                    <button type="button" id="btn-peso-pesado" class="peso-btn" data-peso="pesado" onclick="selecionarPeso('pesado')">Pesado</button>
                 </div>
                 <span id="status-desbloqueio" class="badge-bloqueado">Anúncio necessário</span>
             </div>
@@ -48,7 +67,7 @@
             </div>
             
             <div id="resposta-container" class="hidden" aria-live="polite">
-                <div class="resposta-header">A REALIDADE:</div>
+                <div id="resposta-header" class="resposta-header">A REALIDADE:</div>
                 <div id="resposta"></div>
             </div>
         </div>
@@ -72,8 +91,8 @@
 
                 <div id="unity-fallback-card" class="unity-fallback">
                     <div class="unity-icon">▶</div>
-                    <div class="unity-brand">ANÚNCIO EM EXIBIÇÃO</div>
-                    <div class="unity-sub">Espaço pronto para o banner mobile da Adsterra.</div>
+                    <div id="unity-brand" class="unity-brand">ANÚNCIO EM EXIBIÇÃO</div>
+                    <div id="unity-sub" class="unity-sub">Espaço pronto para o banner mobile da Adsterra.</div>
                 </div>
             </div>
 
