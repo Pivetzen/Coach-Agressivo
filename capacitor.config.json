@@ -1,1 +1,8 @@
-
+{
+  "appId": "br.com.bpl.coachagressivo",
+  "appName": "Coach Agressivo",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
