@@ -2,9 +2,9 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Coach Agressivo - IA</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="./style.css">
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -31,27 +31,28 @@
 
             <header>
                 <h1 id="app-title">COACH AGRESSIVO</h1>
-                <p id="app-subtitle" class="subtitle">A IA que te xinga até você mover a bunda.</p>
+                <p id="app-subtitle" class="subtitle">A IA de humor ácido que te dá um choque de realidade.</p>
             </header>
 
             <div class="status-bar">
-                <div class="peso-grupo" role="group" aria-label="Peso dos xingamentos">
+                <div class="peso-grupo" role="group" aria-label="Intensidade do choque de realidade">
                     <span id="peso-label" class="peso-label">Peso:</span>
                     <button type="button" id="btn-peso-leve" class="peso-btn" data-peso="leve" onclick="selecionarPeso('leve')">Leve</button>
                     <button type="button" id="btn-peso-moderado" class="peso-btn ativo" data-peso="moderado" onclick="selecionarPeso('moderado')">Moderado</button>
-                    <button type="button" id="btn-peso-pesado" class="peso-btn" data-peso="pesado" onclick="selecionarPeso('pesado')">Pesado</button>
+                    <button type="button" id="btn-peso-pesado" class="peso-btn" data-peso="pesado" onclick="selecionarPeso('pesado')">Intenso</button>
                 </div>
                 <span id="status-desbloqueio" class="badge-bloqueado">Anúncio necessário</span>
             </div>
-            
+
             <div class="input-area">
-                <textarea 
-                    id="pergunta" 
-                    maxlength="220" 
-                    placeholder="Qual é a sua desculpa patética de hoje?"
+                <textarea
+                    id="pergunta"
+                    maxlength="220"
+                    placeholder="Qual é a sua desculpa de hoje?"
                     aria-label="Digite sua desculpa"
                 ></textarea>
                 <div class="input-meta">
+                    <span id="aviso-ia" class="aviso-ia">Respostas geradas por IA (humor/sátira).</span>
                     <span id="contador-chars">0 / 220</span>
                 </div>
 
@@ -65,15 +66,31 @@
                     </button>
                 </div>
             </div>
-            
+
             <div id="resposta-container" class="hidden" aria-live="polite">
-                <div id="resposta-header" class="resposta-header">A REALIDADE:</div>
+                <div class="resposta-top">
+                    <div id="resposta-header" class="resposta-header">A REALIDADE:</div>
+                    <button id="btn-denunciar" type="button" class="btn-reportar" onclick="denunciarRespostaAtual()">
+                        Denunciar
+                    </button>
+                </div>
                 <div id="resposta"></div>
+                <div id="feedback-denuncia" class="feedback-denuncia hidden" role="status"></div>
             </div>
+
+            <footer class="app-footer">
+                <button type="button" class="footer-link" onclick="abrirModalInfo('privacidade')">
+                    <span id="link-privacidade">Política de Privacidade</span>
+                </button>
+                <span class="footer-sep" aria-hidden="true">•</span>
+                <button type="button" class="footer-link" onclick="abrirModalInfo('termos')">
+                    <span id="link-termos">Aviso de IA e Termos</span>
+                </button>
+            </footer>
         </div>
     </div>
 
-    <!-- Modal Rewarded Ad estilo Game / Unity -->
+    <!-- Modal Rewarded Ad compatível com AdMob nativo / Capacitor -->
     <div id="modal-anuncio" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
         <div class="modal-box unity-reward-box">
             <div class="unity-top-bar">
@@ -83,16 +100,14 @@
 
             <h2 id="modal-titulo">ASSISTINDO ANÚNCIO</h2>
             <p id="modal-descricao" class="modal-texto">
-                Aguarde o término do anúncio para liberar sua resposta. Não é preciso clicar no anúncio.
+                Aguarde o término do anúncio para liberar sua resposta.
             </p>
 
             <div id="slot-anuncio" class="unity-stage">
-                <div id="unity-embed-container" class="unity-embed hidden"></div>
-
                 <div id="unity-fallback-card" class="unity-fallback">
                     <div class="unity-icon">▶</div>
-                    <div id="unity-brand" class="unity-brand">ANÚNCIO EM EXIBIÇÃO</div>
-                    <div id="unity-sub" class="unity-sub">Espaço pronto para o banner mobile da Adsterra.</div>
+                    <div id="unity-brand" class="unity-brand">ANÚNCIO PREMIADO</div>
+                    <div id="unity-sub" class="unity-sub">Slot pronto para AdMob nativo no Capacitor.</div>
                 </div>
             </div>
 
@@ -113,6 +128,22 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <!-- Modal de Privacidade / Termos / Conformidade de Lojas -->
+    <div id="modal-info" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="info-titulo">
+        <div class="modal-box info-box">
+            <h2 id="info-titulo">Política de Privacidade</h2>
+            <div id="info-conteudo" class="info-conteudo"></div>
+            <div class="modal-acoes">
+                <a id="info-link-externo" class="btn-link-externo hidden" href="https://pivetzen.github.io/Coach-Agressivo/privacy.html" target="_blank" rel="noopener noreferrer">
+                    Abrir versão web
+                </a>
+                <button id="btn-fechar-info" type="button" class="btn-neutro" onclick="fecharModalInfo()">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./script.js"></script>
 </body>
 </html>
