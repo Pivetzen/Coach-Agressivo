@@ -1,0 +1,23 @@
+# Dependências Node
+node_modules/
+
+# Android / Capacitor
+android/app/build/
+android/.gradle/
+android/local.properties
+android/app/release-key.jks
+*.keystore
+*.jks
+
+# iOS / Capacitor / CocoaPods
+ios/App/build/
+ios/App/Pods/
+ios/DerivedData/
+*.mobileprovision
+*.p12
+*.p8
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+*.log
